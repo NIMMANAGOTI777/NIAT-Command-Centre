@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NIAT Campaign Command Centre</title>
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=DM+Serif+Display&display=swap" rel="stylesheet">
+    <style>
+        body { background-color: #0F0F0F; color: #F0EDE8; font-family: 'DM Sans', sans-serif; margin: 0; overflow-x: hidden; }
+        h1, h2, h3, h4, h5, .font-serif { font-family: 'DM Serif Display', serif; }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #0F0F0F; }
+        ::-webkit-scrollbar-thumb { background: #2E2E2E; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #E8C547; }
+        .glass-panel { background: #1A1A1A; border: 1px solid #2E2E2E; }
+        .input-dark { background: #0F0F0F; border: 1px solid #3A3A3A; color: #F0EDE8; padding: 0.5rem 0.75rem; border-radius: 0.375rem; width: 100%; outline: none; transition: border-color 0.2s; }
+        .input-dark:focus { border-color: #E8C547; }
+        .btn-gold { background: #E8C547; color: #0F0F0F; font-weight: 600; padding: 0.5rem 1rem; border-radius: 0.5rem; transition: background 0.2s; display: inline-flex; align-items: center; gap: 0.5rem; }
+        .btn-gold:hover { background: #d4b136; }
+        .btn-dark { background: #2A2A2A; color: #F0EDE8; padding: 0.5rem 1rem; border-radius: 0.5rem; transition: background 0.2s; display: inline-flex; align-items: center; gap: 0.5rem; border: 1px solid #3A3A3A; }
+        .btn-dark:hover { background: #333333; }
+        .pill { padding: 0.25rem 0.75rem; border-radius: 9999px; font-size: 0.75rem; font-weight: 500; cursor: pointer; border: 1px solid #3A3A3A; color: #9A9690; transition: all 0.2s; }
+        .pill.active { background: #E8C547; color: #0F0F0F; border-color: #E8C547; }
+        @media (max-width: 768px) { .main-content { padding-bottom: 5rem; } }
+    </style>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        dark: '#0F0F0F', surface: '#1A1A1A', surface2: '#222222', surface3: '#2A2A2A',
+                        border: '#2E2E2E', border2: '#3A3A3A',
+                        textMain: '#F0EDE8', textMuted: '#9A9690', textDim: '#5A5654',
+                        <!DOCTYPE html>
+                        <html lang="en">
+                        <head>
+                            <meta charset="UTF-8">
+                            <title>NIAT Command Centre</title>
+                            <meta name="viewport" content="width=device-width, initial-scale=1.0">
+                            <!-- Tailwind CSS CDN -->
+                            <script src="https://cdn.tailwindcss.com"></script>
+                            <!-- Chart.js CDN -->
+                            <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+                            <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+                            <style>
+                                body {
+                                    background: linear-gradient(135deg, #181818 0%, #232323 100%);
+                                    color: #fff;
+                                    font-family: 'Inter', system-ui, sans-serif;
+                                    min-height: 100vh;
+                                }
+                                .sidebar {
+                                    background: rgba(24,24,24,0.85);
+                                    box-shadow: 0 8px 32px 0 #0006;
+                                    border-radius: 2rem;
+                                    margin: 1.5rem 0.5rem 1.5rem 1.5rem;
+                                    padding: 2rem 1.5rem 2rem 1.5rem;
+                                    backdrop-filter: blur(8px);
+                                }
+                                .accent { color: #E8C547; }
+                                .bg-accent { background: #E8C547; }
+                                .card {
+                                    background: rgba(24,24,24,0.85);
+                                    border-radius: 1.5rem;
+                                    box-shadow: 0 4px 32px #0006;
+                                    border: 1.5px solid #232323;
+                                    backdrop-filter: blur(6px);
+                                    transition: transform .15s, box-shadow .15s;
+                                }
+                                .card:hover {
+                                    transform: translateY(-2px) scale(1.01);
+                                    box-shadow: 0 8px 32px #0009;
+                                    border-color: #E8C547;
+                                }
+                                .active-tab {
+                                    background: linear-gradient(90deg, #232323 80%, #E8C54722 100%);
+                                    color: #E8C547;
+                                    font-weight: 600;
+                                    box-shadow: 0 2px 8px #E8C54722;
+                                }
+                                .timeline-dot { background: #E8C547; }
+                                .modal-bg { background: rgba(0,0,0,0.7); }
+                                .scrollbar::-webkit-scrollbar { width: 8px; }
+                                .scrollbar::-webkit-scrollbar-thumb { background: #232323; border-radius: 8px; }
+                                .scrollbar { scrollbar-width: thin; scrollbar-color: #232323 #181818; }
+                                .floating-btn {
+                                    box-shadow: 0 4px 24px #E8C54788;
+                                    background: linear-gradient(135deg, #E8C547 60%, #5B9BD5 100%);
+                                    color: #181818;
+                                    border: none;
+                                }
+                                .copy-btn { transition: background .15s; }
+                                .copy-btn:active { background: #E8C54733; }
+                                .input, select, textarea {
+                                    background: #232323cc;
+                                    color: #fff;
+                                    border: 1.5px solid #333;
+                                    border-radius: .75rem;
+                                    padding: .6rem 1rem;
+                                    outline: none;
+                                    font-size: 1rem;
+                                    font-family: inherit;
+                                    box-shadow: 0 1px 4px #0002;
+                                }
+                                .input:focus, select:focus, textarea:focus { border-color: #E8C547; background: #232323ee; }
+                                .badge {
+                                    background: #E8C54722;
+                                    color: #E8C547;
+                                    border-radius: 9999px;
+                                    font-size: .85rem;
+                                    padding: .18rem .8rem;
+                                    font-weight: 600;
+                                    letter-spacing: 0.02em;
+                                }
+                                .shadow { box-shadow: 0 2px 16px #0004; }
+                                .z-modal { z-index: 1000; }
+                            </style>
+                            </style>
+                        </head>
+                        <body class="min-h-screen flex">
+                            <!-- Sidebar -->
+                            <aside class="sidebar w-64 min-h-screen flex flex-col py-8 px-4">
+                                <div class="mb-10">
+                                    <h1 class="text-3xl font-extrabold accent tracking-wide mb-1" style="letter-spacing:0.08em;">NIAT</h1>
+                                    <div class="text-xs text-gray-400 mb-2">Command Centre</div>
+                                </div>
+                                <nav class="flex-1 flex flex-col gap-1">
+                                    <button class="nav-btn flex items-center gap-3 px-4 py-2 rounded-lg text-sm transition active-tab" data-section="dashboard"><span class="material-icons accent">dashboard</span>Dashboard</button>
+                                    <button class="nav-btn flex items-center gap-3 px-4 py-2 rounded-lg text-sm transition" data-section="projects"><span class="material-icons accent">folder</span>Projects</button>
+                                    <button class="nav-btn flex items-center gap-3 px-4 py-2 rounded-lg text-sm transition" data-section="generator"><span class="material-icons accent">bolt</span>Content Generator</button>
+                                    <button class="nav-btn flex items-center gap-3 px-4 py-2 rounded-lg text-sm transition" data-section="posts"><span class="material-icons accent">table_chart</span>All Posts</button>
+                                    <button class="nav-btn flex items-center gap-3 px-4 py-2 rounded-lg text-sm transition" data-section="bank"><span class="material-icons accent">star</span>Content Bank</button>
+                                    <button class="nav-btn flex items-center gap-3 px-4 py-2 rounded-lg text-sm transition" data-section="export"><span class="material-icons accent">file_download</span>Export Report</button>
+                                </nav>
+                                <div class="mt-auto text-xs text-gray-500 pt-8">Offline | v1.0</div>
+                                <div class="text-xs text-gray-500 pt-2 text-center">&copy; 2026 NIAT. All rights reserved.</div>
+                            </aside>
+                            <!-- Main Content -->
+                            <main class="flex-1 p-6 md:p-12 overflow-y-auto scrollbar relative" id="main-content">
+                                <!-- Sections will be rendered here -->
+                            </main>
+                            <!-- Quick Action Button -->
+                            <button id="quick-action" class="fixed bottom-8 right-8 bg-accent text-black font-bold rounded-full p-5 shadow-lg floating-btn z-50 hover:scale-110 transition" title="Quick Action">
+                                <span class="material-icons text-2xl">add</span>
+                            </button>
+                            <!-- Modal -->
+                            <div id="modal-root"></div>
+                            <!-- Material Icons -->
+                            <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+                            <script>
+                                // --- Utility ---
+                                function $(q) { return document.querySelector(q); }
+                                function $$(q) { return Array.from(document.querySelectorAll(q)); }
+                                function uuid() { return Date.now().toString(36) + Math.random().toString(36).slice(2); }
+                                function save(key, val) { localStorage.setItem(key, JSON.stringify(val)); }
+                                function load(key, def) { try { return JSON.parse(localStorage.getItem(key)) ?? def; } catch { return def; } }
+                                function copyText(txt) {
+                                    navigator.clipboard.writeText(txt);
+                                    showToast('Copied!');
+                                }
+                                function showToast(msg) {
+                                    let t = document.createElement('div');
+                                    t.textContent = msg;
+                                    t.className = 'fixed bottom-6 left-1/2 -translate-x-1/2 bg-accent text-black px-6 py-2 rounded-full shadow z-modal font-semibold';
+                                    document.body.appendChild(t);
+                                    setTimeout(() => t.remove(), 1200);
+                                }
+                                // --- State ---
+                                let state = {
+                                    section: 'dashboard',
+                                    projects: load('niat_projects', []),
+                                    posts: load('niat_posts', []),
+                                    bank: load('niat_bank', []),
+                                    modal: null,
+                                    modalProps: {},
+                                };
+                                // --- Routing ---
+                                function setSection(sec) {
+                                    state.section = sec;
+                                    render();
+                                    $$('.nav-btn').forEach(btn => {
+                                        btn.classList.toggle('active-tab', btn.dataset.section === sec);
+                                    });
+                                }
+                                // --- Modal ---
+                                function openModal(content) {
+                                    state.modal = content;
+                                    renderModal();
+                                }
+                                function closeModal() {
+                                    state.modal = null;
+                                    renderModal();
+                                }
+                                function renderModal() {
+                                    const root = $('#modal-root');
+                                    root.innerHTML = '';
+                                    if (!state.modal) return;
+                                    let modal = document.createElement('div');
+                                    modal.className = 'fixed inset-0 flex items-center justify-center modal-bg z-modal';
+                                    modal.innerHTML = `<div class=\"bg-[#181818] rounded-xl p-8 max-w-lg w-full shadow-lg relative\">
+                                        <button class=\"absolute top-3 right-3 text-gray-400 hover:text-accent\" onclick=\"closeModal()\"><span class=\"material-icons\">close</span></button>
+                                        ${typeof state.modal === 'string' ? state.modal : ''}
+                                    </div>`;
+                                    root.appendChild(modal);
+                                    // Attach project form handler if present
+                                    const projForm = document.getElementById('projForm');
+                                    if (projForm) {
+                                        projForm.onsubmit = function(e) {
+                                            e.preventDefault();
+                                            const f = Object.fromEntries(new FormData(this));
+                                            f.id = uuid();
+                                            state.projects.push(f);
+                                            save('niat_projects', state.projects);
+                                            closeModal();
+                                            render();
+                                        };
+                                    }
+                                }
+                                // --- Dashboard ---
+                                function renderDashboard() {
+                                    const totalPosts = state.posts.length;
+                                    const livePosts = state.posts.filter(p => p.status === 'Posted').length;
+                                    const progress = totalPosts ? Math.round((livePosts / totalPosts) * 100) : 0;
+                                    const platCount = { Instagram: 0, LinkedIn: 0, WhatsApp: 0 };
+                                    state.posts.forEach(p => platCount[p.platform] = (platCount[p.platform] || 0) + 1);
+                                    // Timeline
+                                    const timeline = state.posts.slice().sort((a,b)=>b.created-b.created).slice(0,6).map(p =>
+                                        `<div class="flex items-center gap-3 mb-2">
+                                            <div class="timeline-dot w-3 h-3 rounded-full"></div>
+                                            <div class="text-xs text-gray-300 flex-1">${new Date(p.created).toLocaleString([], {dateStyle:'short', timeStyle:'short'})} — <span class="accent font-semibold">${p.platform}</span> <span class="text-gray-400">${p.type||''}</span> <span class="text-gray-200">"${p.preview||p.content?.slice(0,32)||''}"</span></div>
+                                        </div>`
+                                    ).join('');
+                                    setTimeout(() => {
+                                        // Chart.js
+                                        const ctx = $('#platChart');
+                                        if (ctx && !ctx._rendered) {
+                                            ctx._rendered = true;
+                                            new Chart(ctx, {
+                                                type: 'bar',
+                                                data: {
+                                                    labels: ['Instagram', 'LinkedIn', 'WhatsApp'],
+                                                    datasets: [{
+                                                        label: 'Posts',
+                                                        data: [platCount.Instagram, platCount.LinkedIn, platCount.WhatsApp],
+                                                        backgroundColor: ['#E8C547','#5B9BD5','#4CAF7D'],
+                                                        borderRadius: 8,
+                                                    }]
+                                                },
+                                                options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { color: '#fff' } }, x: { ticks: { color: '#fff' } } }, }
+                                            });
+                                        }
+                                    }, 100);
+                                    return `
+                                        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                                            <div class="card p-6">
+                                                <div class="text-sm text-gray-400">Total Posts</div>
+                                                <div class="text-3xl font-bold mt-2">${totalPosts}</div>
+                                            </div>
+                                            <div class="card p-6">
+                                                <div class="text-sm text-gray-400">Campaign Progress</div>
+                                                <div class="w-full bg-gray-700 rounded-full h-3 mt-2">
+                                                    <div class="bg-accent h-3 rounded-full" style="width: ${progress}%"></div>
+                                                </div>
+                                                <div class="text-right text-xs mt-1">${progress}%</div>
+                                            </div>
+                                            <div class="card p-6">
+                                                <div class="text-sm text-gray-400 mb-2">Platform Performance</div>
+                                                <canvas id="platChart" height="60"></canvas>
+                                            </div>
+                                        </div>
+                                        <div class="card p-6 mb-8">
+                                            <div class="text-sm text-gray-400 mb-2">Recent Activity</div>
+                                            <div>${timeline || '<div class="text-gray-500 text-xs">No activity yet.</div>'}</div>
+                                        </div>
+                                    `;
+                                }
+                                // --- Projects ---
+                                function renderProjects() {
+                                    const cards = state.projects.map(proj => {
+                                        const projPosts = state.posts.filter(p => p.projectId === proj.id);
+                                        const live = projPosts.filter(p => p.status === 'Posted').length;
+                                        const pct = projPosts.length ? Math.round((live / projPosts.length) * 100) : 0;
+                                        return `<div class="card p-6 flex flex-col gap-2">
+                                            <div class="flex items-center gap-2">
+                                                <div class="font-bold text-lg">${proj.name}</div>
+                                                <span class="badge">${proj.tone}</span>
+                                            </div>
+                                            <div class="text-xs text-gray-400">${proj.category} • ${proj.audience} • ${proj.duration}</div>
+                                            <div class="text-xs text-gray-300 mb-2">${proj.vision}</div>
+                                            <div class="w-full bg-gray-700 rounded-full h-2 mt-2 mb-1">
+                                                <div class="bg-accent h-2 rounded-full" style="width: ${pct}%"></div>
+                                            </div>
+                                            <div class="text-xs text-right text-gray-400">${live}/${projPosts.length} Posted</div>
+                                        </div>`;
+                                    }).join('');
+                                    return `
+                                        <div class="flex justify-between items-center mb-6">
+                                            <h2 class="text-2xl font-bold accent">Projects</h2>
+                                            <button class="bg-accent text-black font-bold px-4 py-2 rounded-lg shadow hover:scale-105 transition" onclick="openModal(renderProjectModal())"><span class="material-icons align-middle">add</span> New Project</button>
+                                        </div>
+                                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">${cards || '<div class="text-gray-500 text-center col-span-full py-12">No projects yet.</div>'}</div>
+                                    `;
+                                }
+                                function renderProjectModal() {
+                                    return `
+                                        <h2 class="text-xl font-bold accent mb-4">New Project</h2>
+                                        <form id="projForm" class="flex flex-col gap-3">
+                                            <input class="input" name="name" placeholder="Project Name" required>
+                                            <input class="input" name="category" placeholder="Category" required>
+                                            <input class="input" name="audience" placeholder="Audience" required>
+                                            <input class="input" name="tone" placeholder="Tone" required>
+                                            <input class="input" name="duration" placeholder="Duration" required>
+                                            <textarea class="input" name="vision" placeholder="Vision" required></textarea>
+                                            <button class="bg-accent text-black font-bold px-4 py-2 rounded-lg mt-2" type="submit">Create</button>
+                                        </form>
+                                    `;
+                                }
+                                // --- Content Generator ---
+                                function renderGenerator() {
+                                    // Build project options
+                                    const projectOptions = state.projects.map(p => `<option value="${p.id}">${p.name}</option>`).join('');
+                                    return `
+                                        <h2 class="text-2xl font-bold accent mb-6">Content Generator</h2>
+                                        <form id="genForm" class="card p-6 flex flex-col gap-4 mb-6">
+                                            <div class="flex gap-4">
+                                                <label class="flex items-center gap-2"><input type="radio" name="mode" value="quick" checked>Quick</label>
+                                                <label class="flex items-center gap-2"><input type="radio" name="mode" value="full">Full</label>
+                                                <select name="intent" class="input ml-4">
+                                                    <option value="awareness">Awareness</option>
+                                                    <option value="engagement">Engagement</option>
+                                                    <option value="conversion">Conversion</option>
+                                                </select>
+                                            </div>
+                                            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                                <select class="input" name="projectId" id="projectSelect" required>
+                                                    <option value="">Select Project</option>
+                                                    ${projectOptions}
+                                                    <option value="__new__">+ Create New Project</option>
+                                                </select>
+                                                <select class="input" name="category" id="categorySelect" required>
+                                                    <option value="">Category</option>
+                                                    <option>Event</option>
+                                                    <option>Workshop</option>
+                                                    <option>Seminar</option>
+                                                    <option>Competition</option>
+                                                    <option>Announcement</option>
+                                                    <option>Campaign</option>
+                                                    <option>Other</option>
+                                                </select>
+                                                <select class="input" name="audience" id="audienceSelect" required>
+                                                    <option value="">Audience</option>
+                                                    <option>Students</option>
+                                                    <option>Faculty</option>
+                                                    <option>Alumni</option>
+                                                    <option>Public</option>
+                                                    <option>Staff</option>
+                                                    <option>All</option>
+                                                </select>
+                                                <select class="input" name="tone" id="toneSelect" required>
+                                                    <option value="">Tone</option>
+                                                    <option>Formal</option>
+                                                    <option>Friendly</option>
+                                                    <option>Excited</option>
+                                                    <option>Motivational</option>
+                                                    <option>Informative</option>
+                                                    <option>Casual</option>
+                                                </select>
+                                                <select class="input" name="duration" id="durationSelect" required>
+                                                    <option value="">Duration</option>
+                                                    <option>1 Day</option>
+                                                    <option>1 Week</option>
+                                                    <option>1 Month</option>
+                                                    <option>Ongoing</option>
+                                                    <option>Other</option>
+                                                </select>
+                                                <input class="input" name="vision" placeholder="Vision" required>
+                                            </div>
+                                            <select name="platform" class="input w-48">
+                                                <option value="Instagram">Instagram</option>
+                                                <option value="LinkedIn">LinkedIn</option>
+                                                <option value="WhatsApp">WhatsApp</option>
+                                            </select>
+                                            <button class="bg-accent text-black font-bold px-4 py-2 rounded-lg mt-2" type="submit">Generate</button>
+                                        </form>
+                                        <div id="genOutput"></div>
+                                        <script>
+                                            // Handle project select change
+                                            document.getElementById('projectSelect').onchange = function() {
+                                                if (this.value === '__new__') {
+                                                    openModal(renderProjectModal());
+                                                    this.value = '';
+                                                } else if (this.value) {
+                                                    // Autofill fields from selected project
+                                                    const proj = state.projects.find(p => p.id === this.value);
+                                                    if (proj) {
+                                                        document.getElementById('categorySelect').value = proj.category || '';
+                                                        document.getElementById('audienceSelect').value = proj.audience || '';
+                                                        document.getElementById('toneSelect').value = proj.tone || '';
+                                                        document.getElementById('durationSelect').value = proj.duration || '';
+                                                        document.querySelector('input[name="vision"]').value = proj.vision || '';
+                                                    }
+                                                }
+                                            };
+                                            document.getElementById('genForm').onsubmit = function(e) {
+                                                e.preventDefault();
+                                                const f = Object.fromEntries(new FormData(this));
+                                                // If projectId is selected, use its name and details
+                                                if (f.projectId && f.projectId !== '__new__') {
+                                                    const proj = state.projects.find(p => p.id === f.projectId);
+                                                    if (proj) {
+                                                        f.project = proj.name;
+                                                        f.category = proj.category;
+                                                        f.audience = proj.audience;
+                                                        f.tone = proj.tone;
+                                                        f.duration = proj.duration;
+                                                        f.vision = proj.vision;
+                                                    }
+                                                } else {
+                                                    // Use dropdown values for category, audience, tone, duration
+                                                    f.project = f.project || '';
+                                                    f.category = document.getElementById('categorySelect').value;
+                                                    f.audience = document.getElementById('audienceSelect').value;
+                                                    f.tone = document.getElementById('toneSelect').value;
+                                                    f.duration = document.getElementById('durationSelect').value;
+                                                    f.vision = f.vision || '';
+                                                }
+                                                // Validate required fields
+                                                if (!f.category || !f.audience || !f.tone || !f.duration || !f.vision) {
+                                                    showToast('Please fill all required fields.');
+                                                    return;
+                                                }
+                                                const out = genContent(f);
+                                                document.getElementById('genOutput').innerHTML = out;
+                                            };
+                                        <\/script>
+                                    `;
+                                }
+                                function genContent(f) {
+                                    let out = '';
+                                    if (f.platform === 'Instagram') {
+                                        out += genCard('Feed Caption', genInstaFeed(f), 'Instagram');
+                                        out += genCard('Story Text', genInstaStory(f), 'Instagram');
+                                        out += genCard('Reel Idea', genInstaReel(f), 'Instagram');
+                                    } else if (f.platform === 'LinkedIn') {
+                                        out += genCard('Professional Post', genLinkedInPost(f), 'LinkedIn');
+                                        out += genCard('Hashtags', genLinkedInHashtags(f), 'LinkedIn');
+                                    } else if (f.platform === 'WhatsApp') {
+                                        out += genCard('Announcement', genWAAnnouncement(f), 'WhatsApp');
+                                        out += genCard('Reminder', genWAReminder(f), 'WhatsApp');
+                                    }
+                                    return `<div class="grid grid-cols-1 md:grid-cols-2 gap-6">${out}</div>`;
+                                }
+                                function genCard(title, content, plat) {
+                                    return `<div class="card p-5 flex flex-col gap-2 relative">
+                                        <div class="font-bold text-accent mb-1">${title}</div>
+                                        <div class="text-sm text-gray-200 whitespace-pre-line mb-2">${content}</div>
+                                        <button class="copy-btn bg-accent text-black px-3 py-1 rounded font-bold w-max" onclick="copyText(\`${content.replace(/`/g,'\\`')}\`)">COPY</button>
+                                    </div>`;
+                                }
+                                // --- Content Logic ---
+                                function genInstaFeed(f) {
+                                    if (f.mode === 'quick') return `🚀 ${f.project}: ${f.vision} #${f.category.replace(/\\s/g,'')}`;
+                                    return `🔥 ${f.project} presents: ${f.vision}\n\nFor ${f.audience} | ${f.tone}\n\n${f.category} | ${f.duration}\n\n#${f.category.replace(/\\s/g,'')} #${f.intent}\n\nFollow for more!`;
+                                }
+                                function genInstaStory(f) {
+                                    return `👀 ${f.project} update!\n${f.vision}\nSwipe up for details!`;
+                                }
+                                function genInstaReel(f) {
+                                    return `🎬 Reel Idea: Show ${f.audience} how ${f.project} achieves ${f.vision}.\nCTA: ${f.tone} | #${f.category.replace(/\\s/g,'')}`;
+                                }
+                                function genLinkedInPost(f) {
+                                    return `🔗 ${f.project} | ${f.category}\n\n${f.vision}\n\nAudience: ${f.audience}\nTone: ${f.tone}\nDuration: ${f.duration}\n\nLet's connect!`;
+                                }
+                                function genLinkedInHashtags(f) {
+                                    return `#${f.category.replace(/\\s/g,'')} #${f.project.replace(/\\s/g,'')} #${f.intent} #NIAT`;
+                                }
+                                function genWAAnnouncement(f) {
+                                    return `📢 ${f.project} Announcement:\n${f.vision}\nStay tuned for updates!`;
+                                }
+                                function genWAReminder(f) {
+                                    return `⏰ Reminder: ${f.project} (${f.category}) for ${f.audience}.\n${f.vision}\nDon't miss out!`;
+                                }
+                                // --- All Posts ---
+                                function renderPosts() {
+                                    const plats = ['All','Instagram','LinkedIn','WhatsApp'];
+                                    const stats = ['All','Pending','Posted','Draft','Delayed'];
+                                    let platF = state.postsPlatF || 'All';
+                                    let statF = state.postsStatF || 'All';
+                                    let filtered = state.posts.filter(p =>
+                                        (platF==='All'||p.platform===platF) && (statF==='All'||p.status===statF)
+                                    );
+                                    const rows = filtered.map(p => `
+                                        <tr>
+                                            <td class="px-3 py-2">${p.platform}</td>
+                                            <td class="px-3 py-2">${p.type||''}</td>
+                                            <td class="px-3 py-2 text-gray-300">${p.preview||p.content?.slice(0,32)||''}</td>
+                                            <td class="px-3 py-2">${p.date||''}</td>
+                                            <td class="px-3 py-2">${p.status}</td>
+                                        </tr>
+                                    `).join('');
+                                    return `
+                                        <div class="flex justify-between items-center mb-6">
+                                            <h2 class="text-2xl font-bold accent">All Posts</h2>
+                                        </div>
+                                        <div class="flex gap-4 mb-4">
+                                            <select class="input" id="platF">${plats.map(p=>`<option${platF===p?' selected':''}>${p}</option>`)}</select>
+                                            <select class="input" id="statF">${stats.map(s=>`<option${statF===s?' selected':''}>${s}</option>`)}</select>
+                                        </div>
+                                        <div class="overflow-x-auto">
+                                            <table class="w-full text-sm">
+                                                <thead><tr class="bg-[#232323] text-accent">
+                                                    <th class="px-3 py-2">Platform</th>
+                                                    <th class="px-3 py-2">Type</th>
+                                                    <th class="px-3 py-2">Preview</th>
+                                                    <th class="px-3 py-2">Date</th>
+                                                    <th class="px-3 py-2">Status</th>
+                                                </tr></thead>
+                                                <tbody>${rows || '<tr><td colspan=5 class="text-center text-gray-500 py-8">No posts yet.</td></tr>'}</tbody>
+                                            </table>
+                                        </div>
+                                        <script>
+                                            document.getElementById('platF').onchange = function() { state.postsPlatF = this.value; render(); }
+                                            document.getElementById('statF').onchange = function() { state.postsStatF = this.value; render(); }
+                                        <\/script>
+                                    `;
+                                }
+                                // --- Content Bank ---
+                                function renderBank() {
+                                    const cards = state.bank.map((c,i) => `
+                                        <div class="card p-5 flex flex-col gap-2">
+                                            <div class="font-bold text-accent mb-1">${c.title||'Saved Content'}</div>
+                                            <div class="text-sm text-gray-200 whitespace-pre-line mb-2">${c.content}</div>
+                                            <button class="copy-btn bg-accent text-black px-3 py-1 rounded font-bold w-max" onclick="copyText(\`${c.content.replace(/`/g,'\\`')}\`)">REUSE</button>
+                                        </div>
+                                    `).join('');
+                                    return `
+                                        <div class="flex justify-between items-center mb-6">
+                                            <h2 class="text-2xl font-bold accent">Content Bank</h2>
+                                            <button class="bg-accent text-black font-bold px-4 py-2 rounded-lg shadow hover:scale-105 transition" onclick="openModal(renderBankModal())"><span class="material-icons align-middle">add</span> Save Content</button>
+                                        </div>
+                                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">${cards || '<div class="text-gray-500 text-center col-span-full py-12">No content saved.</div>'}</div>
+                                    `;
+                                }
+                                function renderBankModal() {
+                                    return `
+                                        <h2 class="text-xl font-bold accent mb-4">Save Content</h2>
+                                        <form id="bankForm" class="flex flex-col gap-3">
+                                            <input class="input" name="title" placeholder="Title (optional)">
+                                            <textarea class="input" name="content" placeholder="Paste content here" required></textarea>
+                                            <button class="bg-accent text-black font-bold px-4 py-2 rounded-lg mt-2" type="submit">Save</button>
+                                        </form>
+                                        <script>
+                                            document.getElementById('bankForm').onsubmit = function(e) {
+                                                e.preventDefault();
+                                                const f = Object.fromEntries(new FormData(this));
+                                                state.bank.push(f);
+                                                save('niat_bank', state.bank);
+                                                closeModal();
+                                                render();
+                                            }
+                                        <\/script>
+                                    `;
+                                }
+                                // --- Export Report ---
+                                function renderExport() {
+                                    return `
+                                        <h2 class="text-2xl font-bold accent mb-6">Export Report</h2>
+                                        <button class="bg-accent text-black font-bold px-6 py-3 rounded-lg shadow hover:scale-105 transition" onclick="downloadReport()">Download .txt</button>
+                                    `;
+                                }
+                                function downloadReport() {
+                                    const total = state.posts.length;
+                                    const plat = { Instagram: 0, LinkedIn: 0, WhatsApp: 0 };
+                                    state.posts.forEach(p => plat[p.platform] = (plat[p.platform]||0)+1);
+                                    const txt = `NIAT Campaign Report\n\nTotal Posts: ${total}\nInstagram: ${plat.Instagram}\nLinkedIn: ${plat.LinkedIn}\nWhatsApp: ${plat.WhatsApp}\n\nSummary: ${total ? 'Campaigns running smoothly.' : 'No posts yet.'}`;
+                                    const blob = new Blob([txt], {type:'text/plain'});
+                                    const a = document.createElement('a');
+                                    a.href = URL.createObjectURL(blob);
+                                    a.download = 'NIAT_Report.txt';
+                                    a.click();
+                                    showToast('Report Downloaded');
+                                }
+                                // --- Quick Action ---
+                                function renderQuickAction() {
+                                    openModal(`
+                                        <h2 class="text-xl font-bold accent mb-4">Quick Action</h2>
+                                        <div class="flex flex-col gap-4">
+                                            <button class="bg-accent text-black font-bold px-4 py-2 rounded-lg shadow" onclick="closeModal(); setSection('posts')">Add Post</button>
+                                            <button class="bg-accent text-black font-bold px-4 py-2 rounded-lg shadow" onclick="closeModal(); setSection('generator')">Generate Content</button>
+                                        </div>
+                                    `);
+                                }
+                                // --- Main Render ---
+                                function render() {
+                                    let html = '';
+                                    if (state.section === 'dashboard') html = renderDashboard();
+                                    else if (state.section === 'projects') html = renderProjects();
+                                    else if (state.section === 'generator') html = renderGenerator();
+                                    else if (state.section === 'posts') html = renderPosts();
+                                    else if (state.section === 'bank') html = renderBank();
+                                    else if (state.section === 'export') html = renderExport();
+                                    $('#main-content').innerHTML = html;
+                                    // Attach Content Generator handlers if present
+                                    const genForm = document.getElementById('genForm');
+                                    const projectSelect = document.getElementById('projectSelect');
+                                    if (projectSelect) {
+                                        projectSelect.onchange = function() {
+                                            if (this.value === '__new__') {
+                                                openModal(renderProjectModal());
+                                                this.value = '';
+                                            } else if (this.value) {
+                                                // Autofill fields from selected project
+                                                const proj = state.projects.find(p => p.id === this.value);
+                                                if (proj) {
+                                                    document.getElementById('categorySelect').value = proj.category || '';
+                                                    document.getElementById('audienceSelect').value = proj.audience || '';
+                                                    document.getElementById('toneSelect').value = proj.tone || '';
+                                                    document.getElementById('durationSelect').value = proj.duration || '';
+                                                    document.querySelector('input[name="vision"]').value = proj.vision || '';
+                                                }
+                                            }
+                                        };
+                                    }
+                                    if (genForm) {
+                                        genForm.onsubmit = function(e) {
+                                            e.preventDefault();
+                                            const f = Object.fromEntries(new FormData(this));
+                                            // If projectId is selected, use its name and details
+                                            if (f.projectId && f.projectId !== '__new__') {
+                                                const proj = state.projects.find(p => p.id === f.projectId);
+                                                if (proj) {
+                                                    f.project = proj.name;
+                                                    f.category = proj.category;
+                                                    f.audience = proj.audience;
+                                                    f.tone = proj.tone;
+                                                    f.duration = proj.duration;
+                                                    f.vision = proj.vision;
+                                                }
+                                            } else {
+                                                // Use dropdown values for category, audience, tone, duration
+                                                f.project = f.project || '';
+                                                f.category = document.getElementById('categorySelect').value;
+                                                f.audience = document.getElementById('audienceSelect').value;
+                                                f.tone = document.getElementById('toneSelect').value;
+                                                f.duration = document.getElementById('durationSelect').value;
+                                                f.vision = f.vision || '';
+                                            }
+                                            // Validate required fields
+                                            if (!f.category || !f.audience || !f.tone || !f.duration || !f.vision) {
+                                                showToast('Please fill all required fields.');
+                                                return;
+                                            }
+                                            const out = genContent(f);
+                                            document.getElementById('genOutput').innerHTML = out;
+                                        };
+                                    }
+                                    renderModal();
+                                }
+                                // --- Event Listeners ---
+                                window.setSection = setSection;
+                                window.openModal = openModal;
+                                window.closeModal = closeModal;
+                                window.copyText = copyText;
+                                window.downloadReport = downloadReport;
+                                window.renderQuickAction = renderQuickAction;
+                                $$('#quick-action').forEach(btn => btn.onclick = renderQuickAction);
+                                $$('.nav-btn').forEach(btn => btn.onclick = () => setSection(btn.dataset.section));
+                                // --- Initial Render ---
+                                render();
+                            </script>
+                        </body>
+                        </html>
